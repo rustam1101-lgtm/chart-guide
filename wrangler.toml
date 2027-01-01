@@ -2,6 +2,10 @@ name = "chart-guide-ai"
 main = "ai-worker.js"
 compatibility_date = "2026-12-01"
 
+# Require runtime secrets before deployment; never commit their values.
+[secrets]
+required = ["OPENAI_API_KEY", "AI_ACCESS_TOKEN"]
+
 [observability]
 enabled = false
 
