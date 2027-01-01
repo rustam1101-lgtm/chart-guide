@@ -1,6 +1,6 @@
 // Chart Guide AI — personal-use backend for Cloudflare Workers.
 // Configure OPENAI_API_KEY and AI_ACCESS_TOKEN as Worker secrets.
-// AI_ACCESS_TOKEN must be a random, private string of at least 32 characters.
+// AI_ACCESS_TOKEN must be at least 8 characters; a random private string of 16+ characters is strongly recommended.
 const ORIGIN = "https://rustam1101-lgtm.github.io";
 const MODEL = "gpt-6.1-terra";
 const MAX_BODY = 2200000;
@@ -71,7 +71,7 @@ export default {
     if(request.method==="OPTIONS") return new Response(null,{status:204,headers});
     const path=new URL(request.url).pathname;
     if(!((path==="/analyze"&&request.method==="POST")||(path==="/usage"&&request.method==="GET"))) return reply(405,{error:"Method not allowed"});
-    if(!env.OPENAI_API_KEY || !env.AI_ACCESS_TOKEN || env.AI_ACCESS_TOKEN.length<32 || !env.USAGE_LEDGER) return reply(503,{error:"AI service is not configured"});
+    if(!env.OPENAI_API_KEY || !env.AI_ACCESS_TOKEN || env.AI_ACCESS_TOKEN.length<8 || !env.USAGE_LEDGER) return reply(503,{error:"AI service is not configured"});
     const auth=request.headers.get("Authorization")||"";
     if(auth.length>512 || !await sameSecret(auth,"Bearer "+env.AI_ACCESS_TOKEN)) return reply(401,{error:"Invalid access code"});
     const ledger=env.USAGE_LEDGER.get(env.USAGE_LEDGER.idFromName("chart-guide-global-v1"));
