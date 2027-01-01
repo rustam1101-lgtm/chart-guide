@@ -1,0 +1,14 @@
+name = "chart-guide-ai"
+main = "ai-worker.js"
+compatibility_date = "2026-12-01"
+
+[observability]
+enabled = false
+
+[[durable_objects.bindings]]
+name = "USAGE_LEDGER"
+class_name = "UsageLedger"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["UsageLedger"]
