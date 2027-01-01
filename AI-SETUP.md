@@ -24,3 +24,6 @@
 
 ## בדיקות לפני שימוש
 הקוד טרם נפרס ולא נוסה עם חשבון API חי. יש לאמת בפועל התחברות, דחיית קוד שגוי, קבלת תמונה תקינה, עדכון מונה, מכסה, ופרטיות. בדוק את תנאי השימוש עם איש מקצוע לפני הפצה לציבור.
+
+## שימוש באייפון וציור על צילום המסך
+ניתן גם ליצור Worker דרך Cloudflare Dashboard > Workers & Pages > Create application > GitHub ולבחור chart-guide. שם ה-Worker חייב להיות chart-guide-ai (כמו wrangler.toml), ענף main, תיקיית שורש, פקודת פריסה npx wrangler deploy. לאחר פריסה יש להגדיר את OPENAI_API_KEY ואת AI_ACCESS_TOKEN תחת Settings > Variables and Secrets כ-Secret, לא כמשתנה גלוי ולא ב-GitHub. יש להגדיר את כתובת ה-Worker ב-ENDPOINT. גרסה 2.4 מחזירה ניתוח וציוני מיקום משוערים, מציירת שכבות על העותק המוקטן של הצילום ומאפשרת שמירה כ-PNG. אין צורך בהרשאת Images; ה-Worker משתמש ב-Responses בלבד. יש לבדוק התאמה חזותית בפועל; הקואורדינטות אינן מדידה מדויקת. טרם נבדקה מול API חי.
