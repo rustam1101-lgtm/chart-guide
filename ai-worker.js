@@ -67,15 +67,20 @@ export default {
     const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Vary":"Origin","X-Content-Type-Options":"nosniff"};
     if(origin===ORIGIN) Object.assign(headers,{"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization"});
     const reply=(status,data)=>new Response(JSON.stringify(data),{status,headers});
+    if(request.method==="GET"&&new URL(request.url).pathname==="/health") return reply(200,{service:"Chart Guide",version:"2.4.3"});
     if(origin!==ORIGIN) return reply(403,{error:"Origin not allowed"});
     if(request.method==="OPTIONS") return new Response(null,{status:204,headers});
     const path=new URL(request.url).pathname;
     if(!((path==="/analyze"&&request.method==="POST")||(path==="/usage"&&request.method==="GET"))) return reply(405,{error:"Method not allowed"});
-    if(!env.OPENAI_API_KEY || !env.AI_ACCESS_TOKEN || env.AI_ACCESS_TOKEN.length<8 || !env.USAGE_LEDGER) return reply(503,{error:"AI service is not configured"});
+    if(!env.AI_ACCESS_TOKEN) return reply(503,{error:"access_secret_missing"});
+    if(env.AI_ACCESS_TOKEN.length<8) return reply(503,{error:"access_secret_short"});
     const auth=request.headers.get("Authorization")||"";
     if(auth.length>512 || !await sameSecret(auth,"Bearer "+env.AI_ACCESS_TOKEN)) return reply(401,{error:"Invalid access code"});
-    const ledger=env.USAGE_LEDGER.get(env.USAGE_LEDGER.idFromName("chart-guide-global-v1"));
-    if(path==="/usage"){try{const r=await ledger.fetch("https://ledger/usage");if(!r.ok)throw Error();return reply(200,{usage:await r.json()});}catch{return reply(503,{error:"Usage ledger unavailable"});}}
+    if(!env.OPENAI_API_KEY) return reply(503,{error:"openai_secret_missing"});
+    if(!env.USAGE_LEDGER) return reply(503,{error:"ledger_binding_missing"});
+    let ledger;
+    try{ledger=env.USAGE_LEDGER.get(env.USAGE_LEDGER.idFromName("chart-guide-global-v1"));}catch{return reply(503,{error:"ledger_unavailable"});}
+    if(path==="/usage"){try{const r=await ledger.fetch("https://ledger/usage");if(!r.ok)throw Error();return reply(200,{usage:await r.json()});}catch{return reply(503,{error:"ledger_unavailable"});}}
     if(!/^application\/json(?:;|$)/i.test(request.headers.get("Content-Type")||"")) return reply(415,{error:"JSON required"});
     if(Number(request.headers.get("Content-Length")||0)>MAX_BODY) return reply(413,{error:"Image too large"});
     let allocation;
